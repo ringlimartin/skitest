@@ -24,6 +24,13 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --bar-bg: rgba(255, 255, 255, 0.82);
+  --tabbar-bottom: max(10px, calc(var(--safe-bottom) - 8px));
+  /* Avstand fra bunnen som holder innhold fri for fanelinjen */
+  --tabbar-space: calc(var(--tabbar-bottom) + 76px);
+  --tab-glass: rgba(255, 255, 255, 0.72);
+  --tab-glass-border: rgba(0, 0, 0, 0.08);
+  --tab-glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --tab-pill: rgba(120, 120, 128, 0.16);
   --glass: rgba(255, 255, 255, 0.9);
   --glass-border: rgba(0, 0, 0, 0.1);
   --glass-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
@@ -54,6 +61,10 @@
     --shadow: none;
     --shadow-strong: 0 10px 30px rgba(0, 0, 0, 0.6);
     --bar-bg: rgba(10, 12, 16, 0.82);
+    --tab-glass: rgba(34, 34, 38, 0.72);
+    --tab-glass-border: rgba(255, 255, 255, 0.13);
+    --tab-glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+    --tab-pill: rgba(255, 255, 255, 0.14);
     --glass: rgba(44, 44, 48, 0.88);
     --glass-border: rgba(255, 255, 255, 0.14);
     --glass-shadow: none;
@@ -69,7 +80,6 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  overscroll-behavior-y: none;
 }
 
 body {
@@ -159,7 +169,7 @@ body {
 
 main {
   flex: 1;
-  padding: 14px 14px calc(var(--safe-bottom) + 100px);
+  padding: 14px 14px calc(var(--tabbar-space) + 28px);
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
@@ -167,31 +177,53 @@ main {
 
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 14px;
+  right: 14px;
+  bottom: var(--tabbar-bottom);
   z-index: 20;
   display: flex;
-  background: var(--bar-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
-  border-top: 1px solid var(--surface-2);
-  padding-bottom: var(--safe-bottom);
+  padding: 6px;
+  border-radius: 34px;
+  background: var(--tab-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 0.5px solid var(--tab-glass-border);
+  box-shadow: var(--tab-glass-shadow);
+  max-width: 560px;
+  margin: 0 auto;
   view-transition-name: tabbar;
 }
 
+/* Markøren bak aktiv fane glir mellom fanene */
+.tab-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / var(--n));
+  border-radius: 28px;
+  background: var(--tab-pill);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.42s var(--ease-spring);
+}
+
 .tabbar a {
+  position: relative;
+  z-index: 1;
   flex: 1;
-  min-height: 62px;
+  min-width: 0;
+  min-height: 58px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--muted);
+  color: var(--text);
   text-decoration: none;
-  font-size: 0.72rem;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .tabbar a.active {
@@ -199,8 +231,8 @@ main {
 }
 
 .tabbar svg {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
 }
 
 /* ---------- Typografi ---------- */
@@ -1030,7 +1062,7 @@ dl.info dd {
   position: fixed;
   left: 10px;
   right: 10px;
-  bottom: calc(var(--safe-bottom) + 72px);
+  bottom: calc(var(--tabbar-space) + 4px);
   z-index: 50;
   display: flex;
   gap: 10px;
@@ -1148,8 +1180,12 @@ dl.info dd {
   background: var(--surface-2);
 }
 
-.tabbar a:active {
-  opacity: 0.55;
+.tabbar a:active svg {
+  transform: scale(0.88);
+}
+
+.tabbar svg {
+  transition: transform 0.15s var(--ease-out);
 }
 
 /* Valg «spretter» */
@@ -1321,6 +1357,14 @@ html[data-nav='fade']::view-transition-old(root) {
 html[data-nav='tab']::view-transition-new(root),
 html[data-nav='fade']::view-transition-new(root) {
   animation: vt-tab-in 0.28s var(--ease-out) 0.06s both;
+}
+
+::view-transition-old(tabbar) {
+  display: none;
+}
+
+::view-transition-new(tabbar) {
+  animation: none;
 }
 
 /* Reserve for eldre iOS: enkel inngangsanimasjon */

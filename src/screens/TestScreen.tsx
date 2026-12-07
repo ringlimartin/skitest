@@ -198,7 +198,7 @@ function SelectStep({ test, skis }: { test: Test; skis: Ski[] }) {
         </>
       )}
       {n >= MAX_SKIS && <p className="field-warn">Maks 16 ski.</p>}
-      <div className="stack" style={{ marginTop: 16, position: 'sticky', bottom: 'calc(var(--safe-bottom) + 72px)' }}>
+      <div className="stack" style={{ marginTop: 16, position: 'sticky', bottom: 'var(--tabbar-space)' }}>
         <button className="btn block big" disabled={!valid} onClick={() => chooseSkis(test.id, [...selected])}>
           {valid ? `Neste: oppsett (${n} ski)` : 'Velg minst 2 ski'}
         </button>

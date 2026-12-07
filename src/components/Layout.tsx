@@ -49,9 +49,12 @@ const tabs = [
   { id: 'innstillinger', label: 'Innstillinger' },
 ];
 
+/** Flytende fanelinje i glass-stil med en markør som glir bak den aktive fanen. */
 export function TabBar({ active }: { active: string }) {
+  const index = Math.max(0, tabs.findIndex((t) => t.id === active));
   return (
-    <nav className="tabbar">
+    <nav className="tabbar" style={{ '--i': index, '--n': tabs.length } as CSSProperties}>
+      <span className="tab-indicator" aria-hidden="true" />
       {tabs.map((t) => (
         <a key={t.id} href={`#/${t.id}`} className={active === t.id ? 'active' : ''} onClick={() => setNextDirection('tab')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
