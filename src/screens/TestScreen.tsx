@@ -14,6 +14,7 @@ import { computeRanking } from '../lib/ranking';
 import { MAX_SKIS, MIN_SKIS, TECHNIQUE_LABEL, TECHNIQUE_SKI, type Ski, type Test } from '../lib/types';
 import { navigate } from '../router';
 import { ConditionsForm, ConditionsStep } from './TestConditions';
+import { useChangedSinceMount } from '../useChanged';
 
 const BACKUP_REMINDER_DAYS = 7;
 
@@ -21,6 +22,7 @@ export function TestScreen({ id }: { id: string }) {
   const test = useTest(id);
   const skis = useSkis();
   const skiMap = useSkiMap(skis);
+  const animateStage = useChangedSinceMount(test?.stage);
   if (test === undefined || !skis) return <Loading />;
   if (test === null)
     return (
@@ -30,13 +32,13 @@ export function TestScreen({ id }: { id: string }) {
       </>
     );
 
-  const title = `${TECHNIQUE_LABEL[test.technique]} – ${test.stage === 'ferdig' ? 'resultat' : 'test'}`;
+  const title = `${TECHNIQUE_LABEL[test.technique]}${test.stage === 'ferdig' ? ' – resultat' : ''}`;
   const back = test.stage === 'ferdig' ? '/historikk' : '/test';
   return (
     <>
       <TopBar title={title} back={back} />
       <main>
-        <div key={test.stage} className="stage-in">
+        <div key={test.stage} className={animateStage ? 'stage-in' : undefined}>
           {test.stage === 'forhold' && <ConditionsStep test={test} />}
           {test.stage === 'utvalg' && <SelectStep test={test} skis={skis} />}
           {test.stage === 'oppsett' && <SetupStep test={test} skiMap={skiMap} />}
@@ -318,6 +320,7 @@ function RunStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
   const realHeats = all.filter((h) => h.status !== 'walkover');
   const done = realHeats.filter((h) => h.status === 'ferdig').length;
   const stale = staleHeats(bracket);
+  const animateHeat = useChangedSinceMount(current?.key ?? null);
 
   const save = async (heat: Heat, winner: string, cm: number) => {
     const finished = await saveHeat(test.id, heat, winner, cm);
@@ -348,6 +351,7 @@ function RunStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
           skiMap={skiMap}
           onSave={(w, cm) => save(current, w, cm)}
           onCancel={editing ? () => setEditKey(null) : undefined}
+          animate={animateHeat}
           extra={<HeatComments test={test} heat={current} skiMap={skiMap} />}
         />
       ) : (

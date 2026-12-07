@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Loading, Segmented, TopBar } from '../components/Layout';
+import { Loading, PlusIcon, Segmented, TopBar } from '../components/Layout';
 import { sortSkis, useSkis } from '../hooks';
 import { TECHNIQUE_LABEL, type Technique } from '../lib/types';
 import { navigate } from '../router';
@@ -40,8 +40,8 @@ export function SkiList() {
       <TopBar
         title="Skipark"
         right={
-          <button className="btn" style={{ minHeight: 50 }} onClick={() => navigate(`/ski/ny?tek=${tech}`)}>
-            + Ny ski
+          <button className="glass-btn circle" aria-label="Ny ski" onClick={() => navigate(`/ski/ny?tek=${tech}`)}>
+            <PlusIcon />
           </button>
         }
       />

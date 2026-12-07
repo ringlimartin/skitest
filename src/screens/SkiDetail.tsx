@@ -39,7 +39,7 @@ export function SkiDetail({ id }: { id: string }) {
         title={`Ski ${ski.name}`}
         back="/ski"
         right={
-          <button className="btn secondary" style={{ minHeight: 50 }} onClick={() => navigate(`/ski/${id}/rediger`)}>
+          <button className="glass-btn" onClick={() => navigate(`/ski/${id}/rediger`)}>
             Rediger
           </button>
         }

@@ -24,6 +24,9 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --bar-bg: rgba(255, 255, 255, 0.82);
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: 19px;
   line-height: 1.35;
@@ -51,6 +54,9 @@
     --shadow: none;
     --shadow-strong: 0 10px 30px rgba(0, 0, 0, 0.6);
     --bar-bg: rgba(10, 12, 16, 0.82);
+    --glass: rgba(44, 44, 48, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: none;
   }
 }
 
@@ -85,35 +91,70 @@ body {
   background: var(--bar-bg);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   backdrop-filter: saturate(180%) blur(18px);
-  border-bottom: 1px solid var(--surface-2);
+  border-bottom: 0.5px solid var(--surface-2);
   padding: calc(var(--safe-top) + 6px) 12px 6px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2.4fr) 1fr;
   align-items: center;
-  gap: 8px;
-  min-height: calc(var(--safe-top) + 64px);
+  gap: 6px;
+  min-height: calc(var(--safe-top) + 58px);
 }
 
 .topbar h1 {
-  font-size: 1.35rem;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
-  flex: 1;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.back {
-  min-width: var(--tap);
-  min-height: var(--tap);
-  border: none;
-  background: none;
-  color: var(--accent);
-  font-size: 1.1rem;
-  font-weight: 600;
-  padding: 0 8px 0 0;
+.topbar-side {
   display: flex;
   align-items: center;
-  gap: 2px;
+  min-width: 0;
+}
+
+.topbar-side.right {
+  justify-content: flex-end;
+}
+
+/* Rund «glass»-knapp som i nye iOS. Synlig 44 pt, trykkflate 56 pt. */
+.glass-btn {
+  position: relative;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--glass);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.glass-btn.circle {
+  width: 44px;
+  padding: 0;
+}
+
+.glass-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 
 main {
@@ -1087,7 +1128,7 @@ dl.info dd {
 .icon-btn,
 .comment-btn,
 .tree-heat,
-.back,
+.glass-btn,
 .tabbar a,
 .sign {
   transition:
@@ -1099,7 +1140,7 @@ dl.info dd {
     opacity 0.2s;
 }
 
-:is(.btn, .row, .chip, .pick, .slot, .icon-btn, .comment-btn, .tree-heat, .sign):active:not(:disabled) {
+:is(.btn, .row, .chip, .pick, .slot, .icon-btn, .comment-btn, .tree-heat, .sign, .glass-btn):active:not(:disabled) {
   transform: scale(0.965);
 }
 
@@ -1107,7 +1148,6 @@ dl.info dd {
   background: var(--surface-2);
 }
 
-.back:active,
 .tabbar a:active {
   opacity: 0.55;
 }
@@ -1118,47 +1158,17 @@ dl.info dd {
   animation: pop 0.34s var(--ease-spring);
 }
 
-.chip.on {
-  animation: pop 0.26s var(--ease-spring);
-}
-
 .tabbar a.active svg {
   animation: pop 0.38s var(--ease-spring);
 }
 
-/* Innhold som dukker opp */
-.list > li,
-.result {
-  animation: rise 0.38s var(--ease-out) backwards;
-}
-
-.list > li:nth-child(2) { animation-delay: 30ms; }
-.list > li:nth-child(3) { animation-delay: 60ms; }
-.list > li:nth-child(4) { animation-delay: 90ms; }
-.list > li:nth-child(5) { animation-delay: 120ms; }
-.list > li:nth-child(6) { animation-delay: 150ms; }
-.list > li:nth-child(7) { animation-delay: 180ms; }
-.list > li:nth-child(8) { animation-delay: 210ms; }
-.list > li:nth-child(n + 9) { animation-delay: 240ms; }
-
-.result {
-  animation-delay: calc(min(var(--i, 0), 12) * 45ms);
-}
-
-.banner {
-  animation: rise 0.3s var(--ease-out) backwards;
-}
-
+/* Innhold animeres bare når det endres (ikke når skjermen åpnes) */
 .stage-in {
   animation: slide-in 0.34s var(--ease-out) backwards;
 }
 
-.heat-card {
+.heat-card.animate {
   animation: heat-in 0.36s var(--ease-spring) backwards;
-}
-
-.tree-heat {
-  animation: fade-in 0.4s var(--ease-out) backwards;
 }
 
 /* Fremdriftslinje i testen */

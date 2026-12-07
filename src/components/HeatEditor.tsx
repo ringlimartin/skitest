@@ -30,6 +30,7 @@ export function HeatEditor({
   onSave,
   onCancel,
   extra,
+  animate,
 }: {
   heat: Heat;
   title: string;
@@ -37,6 +38,8 @@ export function HeatEditor({
   onSave: (winner: string, cm: number) => Promise<void> | void;
   onCancel?: () => void;
   extra?: React.ReactNode;
+  /** Glir inn (brukes når neste heat dukker opp etter lagring). */
+  animate?: boolean;
 }) {
   const valid = heat.status === 'ferdig';
   const [winner, setWinner] = useState<string | null>(valid ? heat.winner : null);
@@ -65,7 +68,7 @@ export function HeatEditor({
   };
 
   return (
-    <form className="heat-card" onSubmit={submit}>
+    <form className={`heat-card ${animate ? 'animate' : ''}`} onSubmit={submit}>
       <div className="heat-title">
         <span>{title}</span>
         {heat.status === 'utdatert' && <span className="badge warn">Må registreres på nytt</span>}

@@ -1,20 +1,30 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { navigate, setNextDirection } from '../router';
 
+/** Navigasjonslinje i iOS-stil: rund tilbake-knapp til venstre, liten sentrert tittel, handling til høyre. */
 export function TopBar({ title, back, right }: { title: string; back?: string; right?: ReactNode }) {
   return (
     <header className="topbar">
-      {back !== undefined && (
-        <button className="back" onClick={() => navigate(back, { dir: 'back' })} aria-label="Tilbake">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
-            <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Tilbake
-        </button>
-      )}
+      <div className="topbar-side">
+        {back !== undefined && (
+          <button className="glass-btn circle" onClick={() => navigate(back, { dir: 'back' })} aria-label="Tilbake">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <path d="M15 4.5L7.5 12l7.5 7.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+      </div>
       <h1>{title}</h1>
-      {right}
+      <div className="topbar-side right">{right}</div>
     </header>
+  );
+}
+
+export function PlusIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }
 
