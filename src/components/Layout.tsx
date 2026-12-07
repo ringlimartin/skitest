@@ -32,7 +32,12 @@ const icons: Record<string, ReactNode> = {
   ski: <path d="M7 21L17 3M11 21L21 3M4 18l4 2M14 18l4 2" />,
   test: <path d="M5 4v16M5 5h11l-2 3.5L16 12H5" />,
   historikk: <path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" />,
-  analyse: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
+  analyse: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L21 21" />
+    </>
+  ),
   innstillinger: (
     <>
       <circle cx="12" cy="12" r="3.2" />
@@ -45,7 +50,7 @@ const tabs = [
   { id: 'ski', label: 'Skipark' },
   { id: 'test', label: 'Test' },
   { id: 'historikk', label: 'Historikk' },
-  { id: 'analyse', label: 'Beste ski' },
+  { id: 'analyse', label: 'Søk' },
   { id: 'innstillinger', label: 'Innstillinger' },
 ];
 

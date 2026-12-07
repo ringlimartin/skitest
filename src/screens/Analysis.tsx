@@ -35,7 +35,7 @@ export function Analysis() {
 
   return (
     <>
-      <TopBar title="Beste ski" />
+      <TopBar title="Søk" />
       <main>
         <Segmented
           value={f.technique}
