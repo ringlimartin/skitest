@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { setComment } from '../db';
 import type { Ski } from '../lib/types';
-import { Modal } from './Modal';
+import { Modal, useModalClose } from './Modal';
+import { toast } from './Toast';
 
 const SUGGESTIONS = [
   'Lett å gå på',
@@ -14,28 +15,28 @@ const SUGGESTIONS = [
   'Rask topp',
 ];
 
-export function CommentModal({
-  testId,
-  ski,
-  initial,
-  onClose,
-}: {
-  testId: string;
-  ski: Ski | undefined;
-  initial: string;
-  onClose: () => void;
-}) {
+export function CommentModal(props: { testId: string; ski: Ski | undefined; initial: string; onClose: () => void }) {
+  return (
+    <Modal onClose={props.onClose}>
+      <CommentForm {...props} />
+    </Modal>
+  );
+}
+
+function CommentForm({ testId, ski, initial }: { testId: string; ski: Ski | undefined; initial: string }) {
+  const close = useModalClose();
   const [text, setText] = useState(initial);
   const save = async (value: string) => {
     if (ski) await setComment(testId, ski.id, value);
-    onClose();
+    if (value.trim() !== initial.trim()) toast(value.trim() ? 'Kommentar lagret' : 'Kommentar fjernet');
+    close();
   };
   const add = (s: string) => {
     const t = text.trim();
     setText(t ? `${t}${/[.!?]$/.test(t) ? '' : ','} ${s.toLocaleLowerCase('nb')}` : s);
   };
   return (
-    <Modal onClose={onClose}>
+    <>
       <h2>
         Følelse – <span className="ski-name">{ski?.name ?? '?'}</span>
       </h2>
@@ -64,12 +65,12 @@ export function CommentModal({
               Fjern
             </button>
           )}
-          <button className="btn secondary" onClick={onClose}>
+          <button className="btn secondary" onClick={close}>
             Avbryt
           </button>
         </div>
       </div>
-    </Modal>
+    </>
   );
 }
 

@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
-import { navigate } from '../router';
+import type { CSSProperties, ReactNode } from 'react';
+import { navigate, setNextDirection } from '../router';
 
 export function TopBar({ title, back, right }: { title: string; back?: string; right?: ReactNode }) {
   return (
     <header className="topbar">
       {back !== undefined && (
-        <button className="back" onClick={() => navigate(back)} aria-label="Tilbake">
+        <button className="back" onClick={() => navigate(back, { dir: 'back' })} aria-label="Tilbake">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
             <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -43,7 +43,7 @@ export function TabBar({ active }: { active: string }) {
   return (
     <nav className="tabbar">
       {tabs.map((t) => (
-        <a key={t.id} href={`#/${t.id}`} className={active === t.id ? 'active' : ''}>
+        <a key={t.id} href={`#/${t.id}`} className={active === t.id ? 'active' : ''} onClick={() => setNextDirection('tab')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {icons[t.id]}
           </svg>
@@ -64,7 +64,12 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="segmented" role="tablist">
+    <div
+      className="segmented"
+      role="tablist"
+      style={{ '--n': options.length, '--i': Math.max(0, options.findIndex((o) => o.value === value)) } as CSSProperties}
+    >
+      <span className="seg-indicator" aria-hidden="true" />
       {options.map((o) => (
         <button
           key={o.value}

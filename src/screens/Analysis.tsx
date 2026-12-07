@@ -101,7 +101,12 @@ export function Analysis() {
               const s = skiMap.get(r.skiId);
               const low = r.tests < LOW_DATA_LIMIT;
               return (
-                <a key={r.skiId} className="result" href={`#/ski/${r.skiId}`} style={{ textDecoration: 'none', color: 'var(--text)' }}>
+                <a
+                  key={r.skiId}
+                  className="result"
+                  href={`#/ski/${r.skiId}`}
+                  style={{ textDecoration: 'none', color: 'var(--text)', '--i': i } as React.CSSProperties}
+                >
                   <span className="place">{i + 1}</span>
                   <span className="ski-name">
                     {s?.name ?? '?'}

@@ -5,6 +5,7 @@ import { useSkis } from '../hooks';
 import { TECHNIQUE_LABEL, TECHNIQUE_SKI, type Technique } from '../lib/types';
 import { navigate } from '../router';
 import { getSavedTechnique } from './SkiList';
+import { toast } from '../components/Toast';
 
 export function SkiForm({ id, initialTech }: { id?: string; initialTech?: string | null }) {
   const skis = useSkis();
@@ -43,7 +44,8 @@ function SkiFormInner({ id, initialTech }: { id?: string; initialTech?: string |
     setTouched(true);
     if (nameError) return;
     const savedId = await saveSki({ id, name, technique, grind: grind.trim(), base: base.trim(), notes: notes.trim() });
-    navigate(`/ski/${savedId}`, true);
+    toast(id ? 'Endringer lagret' : `Ski ${name} lagt til`);
+    navigate(`/ski/${savedId}`, { replace: true, dir: id ? 'back' : 'forward' });
   };
 
   return (

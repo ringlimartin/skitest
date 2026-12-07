@@ -4,7 +4,8 @@ import { CommentButton, CommentModal } from '../components/CommentModal';
 import { conditionsText } from '../components/conditions';
 import { HeatEditor } from '../components/HeatEditor';
 import { Loading, TopBar } from '../components/Layout';
-import { ConfirmModal, Modal } from '../components/Modal';
+import { ConfirmModal, Modal, useModalClose } from '../components/Modal';
+import { toast } from '../components/Toast';
 import { chooseSkis, deleteTest, patchTest, reshuffle, saveHeat } from '../db';
 import { sortSkis, useLastBackup, useSkiMap, useSkis, useTest } from '../hooks';
 import { deriveBracket, nextHeat, roundName, staleHeats, swapSlots, type Heat } from '../lib/bracket';
@@ -35,11 +36,13 @@ export function TestScreen({ id }: { id: string }) {
     <>
       <TopBar title={title} back={back} />
       <main>
-        {test.stage === 'forhold' && <ConditionsStep test={test} />}
-        {test.stage === 'utvalg' && <SelectStep test={test} skis={skis} />}
-        {test.stage === 'oppsett' && <SetupStep test={test} skiMap={skiMap} />}
-        {test.stage === 'pagar' && <RunStep test={test} skiMap={skiMap} />}
-        {test.stage === 'ferdig' && <ResultStep test={test} skiMap={skiMap} />}
+        <div key={test.stage} className="stage-in">
+          {test.stage === 'forhold' && <ConditionsStep test={test} />}
+          {test.stage === 'utvalg' && <SelectStep test={test} skis={skis} />}
+          {test.stage === 'oppsett' && <SetupStep test={test} skiMap={skiMap} />}
+          {test.stage === 'pagar' && <RunStep test={test} skiMap={skiMap} />}
+          {test.stage === 'ferdig' && <ResultStep test={test} skiMap={skiMap} />}
+        </div>
         {test.stage !== 'forhold' && <DeleteTest test={test} />}
       </main>
     </>
@@ -105,7 +108,8 @@ function DeleteTest({ test }: { test: Test }) {
           onCancel={() => setAsk(false)}
           onConfirm={async () => {
             await deleteTest(test.id);
-            navigate(test.stage === 'ferdig' ? '/historikk' : '/test', true);
+            toast('Test slettet');
+            navigate(test.stage === 'ferdig' ? '/historikk' : '/test', { replace: true, dir: 'back' });
           }}
         />
       )}
@@ -316,16 +320,20 @@ function RunStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
   const stale = staleHeats(bracket);
 
   const save = async (heat: Heat, winner: string, cm: number) => {
-    await saveHeat(test.id, heat, winner, cm);
+    const finished = await saveHeat(test.id, heat, winner, cm);
+    toast(finished ? '🏆 Testen er ferdig!' : `✓ ${skiMap.get(winner)?.name ?? ''} vant med ${cm} cm`);
     setEditKey(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <>
-      <p className="muted" style={{ fontWeight: 700, marginTop: 0 }}>
+      <p className="muted" style={{ fontWeight: 700, margin: '0 0 6px' }}>
         {done} av {realHeats.length} heat registrert
       </p>
+      <div className="progress" aria-hidden="true">
+        <span style={{ width: `${realHeats.length ? (done / realHeats.length) * 100 : 0}%` }} />
+      </div>
       {stale.length > 0 && (
         <div className="banner warn">
           Et heat er rettet. {stale.length === 1 ? 'Ett senere heat' : `${stale.length} senere heat`} må kjøres/registreres på nytt
@@ -358,7 +366,7 @@ function RunStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
         {showComments ? 'Skjul kommentarer' : 'Kommentarer om følelse – alle ski'}
       </button>
       {showComments && (
-        <div style={{ marginTop: 10 }}>
+        <div className="stage-in" style={{ marginTop: 10 }}>
           <SkiComments test={test} skiMap={skiMap} />
         </div>
       )}
@@ -367,6 +375,27 @@ function RunStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
 }
 
 /* ---------- Steg 5: resultat ---------- */
+
+function EditHeatSheet({ test, heat, title, skiMap }: { test: Test; heat: Heat; title: string; skiMap: Map<string, Ski> }) {
+  const close = useModalClose();
+  return (
+    <>
+      <HeatEditor
+        heat={heat}
+        title={title}
+        skiMap={skiMap}
+        onSave={async (w, cm) => {
+          const changedWinner = heat.winner !== w;
+          await saveHeat(test.id, heat, w, cm);
+          toast(changedWinner ? 'Heat rettet – senere heat må registreres på nytt' : 'Heat rettet', changedWinner ? 3200 : 2000);
+          close();
+        }}
+        onCancel={close}
+      />
+      <p className="muted small">Endrer du vinneren, må senere heat registreres på nytt.</p>
+    </>
+  );
+}
 
 function BackupReminder({ test }: { test: Test }) {
   const last = useLastBackup();
@@ -411,10 +440,10 @@ function ResultStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) 
       <BackupReminder test={test} />
       <ConditionsCard test={test} />
       <h2>Rangering</h2>
-      {ranking.map((e) => {
+      {ranking.map((e, i) => {
         const s = skiMap.get(e.skiId);
         return (
-          <div className="result" key={e.skiId}>
+          <div className={`result ${e.place === 1 ? 'first' : ''}`} key={e.skiId} style={{ '--i': i } as React.CSSProperties}>
             <span className="place">{e.place}</span>
             <a href={`#/ski/${e.skiId}`} className="ski-name" style={{ color: 'var(--text)', textDecoration: 'none' }}>
               {s?.name ?? '?'}
@@ -438,17 +467,7 @@ function ResultStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) 
 
       {heat && (
         <Modal onClose={() => setEditHeat(null)}>
-          <HeatEditor
-            heat={heat}
-            title={`Rett ${roundName(heat.round, bracket.totalRounds).toLowerCase()} – heat ${heat.index + 1}`}
-            skiMap={skiMap}
-            onSave={async (w, cm) => {
-              await saveHeat(test.id, heat, w, cm);
-              setEditHeat(null);
-            }}
-            onCancel={() => setEditHeat(null)}
-          />
-          <p className="muted small">Endrer du vinneren, må senere heat registreres på nytt.</p>
+          <EditHeatSheet test={test} heat={heat} title={`Rett ${roundName(heat.round, bracket.totalRounds).toLowerCase()} – heat ${heat.index + 1}`} skiMap={skiMap} />
         </Modal>
       )}
       {comment && (

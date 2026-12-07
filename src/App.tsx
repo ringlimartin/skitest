@@ -1,4 +1,5 @@
 import { TabBar } from './components/Layout';
+import { Toaster } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useRoute } from './router';
 import { Analysis } from './screens/Analysis';
@@ -36,6 +37,7 @@ export function App() {
   return (
     <>
       {screen}
+      <Toaster />
       <UpdateBanner />
       <TabBar active={tab} />
     </>

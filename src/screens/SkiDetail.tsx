@@ -8,6 +8,7 @@ import { formatDate, formatNumber } from '../lib/format';
 import { summarize } from '../lib/summary';
 import { snowTypesOf, TECHNIQUE_LABEL } from '../lib/types';
 import { navigate } from '../router';
+import { toast } from '../components/Toast';
 
 export function SkiDetail({ id }: { id: string }) {
   const skis = useSkis();
@@ -140,11 +141,11 @@ export function SkiDetail({ id }: { id: string }) {
 
         <div style={{ marginTop: 30 }}>
           {ski.archived ? (
-            <button className="btn block secondary" onClick={() => setSkiArchived(id, false)}>
+            <button className="btn block secondary" onClick={() => setSkiArchived(id, false).then(() => toast(`Ski ${ski.name} er aktiv igjen`))}>
               Gjenopprett (gjør aktiv)
             </button>
           ) : (
-            <button className="btn block danger" onClick={() => setSkiArchived(id, true)}>
+            <button className="btn block danger" onClick={() => setSkiArchived(id, true).then(() => toast(`Ski ${ski.name} arkivert`))}>
               Arkiver ski
             </button>
           )}

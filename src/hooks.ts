@@ -1,18 +1,62 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo } from 'react';
+import { liveQuery } from 'dexie';
+import { useMemo, useSyncExternalStore } from 'react';
 import { db, LAST_BACKUP_KEY } from './db';
 import type { Ski, Test } from './lib/types';
 
+/**
+ * Data holdes i minnet og oppdateres automatisk fra databasen.
+ * Da er dataene klare med en gang når man bytter skjerm (ingen «Laster …»-blink).
+ */
+function createStore<T>(query: () => Promise<T>) {
+  let value: T | undefined;
+  let started = false;
+  const listeners = new Set<() => void>();
+  const start = () => {
+    if (started) return;
+    started = true;
+    liveQuery(query).subscribe({
+      next: (v) => {
+        value = v;
+        listeners.forEach((l) => l());
+      },
+      error: (e) => console.error(e),
+    });
+  };
+  return {
+    subscribe(l: () => void) {
+      start();
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    get: () => value,
+    start,
+  };
+}
+
+const skisStore = createStore(() => db.skis.toArray());
+const testsStore = createStore(() => db.tests.orderBy('date').reverse().toArray());
+const lastBackupStore = createStore(
+  async () => ((await db.meta.get(LAST_BACKUP_KEY))?.value as number | undefined) ?? null,
+);
+
+/** Start lasting ved oppstart. */
+export function preloadData() {
+  skisStore.start();
+  testsStore.start();
+  lastBackupStore.start();
+}
+
 export function useSkis(): Ski[] | undefined {
-  return useLiveQuery(() => db.skis.toArray(), []);
+  return useSyncExternalStore(skisStore.subscribe, skisStore.get);
 }
 
 export function useTests(): Test[] | undefined {
-  return useLiveQuery(() => db.tests.orderBy('date').reverse().toArray(), []);
+  return useSyncExternalStore(testsStore.subscribe, testsStore.get);
 }
 
 export function useTest(id: string): Test | null | undefined {
-  return useLiveQuery(async () => (await db.tests.get(id)) ?? null, [id]);
+  const tests = useTests();
+  return useMemo(() => (tests === undefined ? undefined : (tests.find((t) => t.id === id) ?? null)), [tests, id]);
 }
 
 export function useSkiMap(skis: Ski[] | undefined): Map<string, Ski> {
@@ -21,7 +65,7 @@ export function useSkiMap(skis: Ski[] | undefined): Map<string, Ski> {
 
 /** null = aldri, undefined = laster. */
 export function useLastBackup(): number | null | undefined {
-  return useLiveQuery(async () => ((await db.meta.get(LAST_BACKUP_KEY))?.value as number | undefined) ?? null, []);
+  return useSyncExternalStore(lastBackupStore.subscribe, lastBackupStore.get);
 }
 
 export function sortSkis(skis: Ski[]): Ski[] {
