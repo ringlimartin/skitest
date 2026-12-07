@@ -48,7 +48,7 @@ export function SkiDetail({ id }: { id: string }) {
         {ski.archived && <div className="banner warn">Arkivert – vises ikke i lister eller nye tester.</div>}
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-            <span className="ski-name" style={{ fontSize: '2.4rem' }}>
+            <span className="ski-name" style={{ fontSize: '34px' }}>
               {ski.name}
             </span>
             <span className="badge accent">{TECHNIQUE_LABEL[ski.technique]}</span>
@@ -122,7 +122,7 @@ export function SkiDetail({ id }: { id: string }) {
               <li key={h.testId}>
                 <a className="row" href={`#/test/${h.testId}`}>
                   <span style={{ textAlign: 'center', minWidth: 56 }}>
-                    <b style={{ fontSize: '1.5rem' }}>{h.place}</b>
+                    <b style={{ fontSize: '22px' }}>{h.place}</b>
                     <span className="muted">/{h.count}</span>
                   </span>
                   <span className="grow">

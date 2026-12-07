@@ -53,7 +53,7 @@ export function History() {
                     <div style={{ marginTop: 4 }}>
                       {t.stage === 'ferdig' ? (
                         <>
-                          🏆 <span className="ski-name" style={{ fontSize: '1.15rem' }}>{winner ? skiMap.get(winner)?.name : '?'}</span>{' '}
+                          🏆 <span className="ski-name" style={{ fontSize: '17px' }}>{winner ? skiMap.get(winner)?.name : '?'}</span>{' '}
                           <span className="muted small">av {t.skiIds.length} ski</span>
                         </>
                       ) : (

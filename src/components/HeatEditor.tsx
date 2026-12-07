@@ -7,10 +7,10 @@ function SkiPick({ ski, on, onPick }: { ski: Ski | undefined; on: boolean; onPic
     <button type="button" className={`pick ${on ? 'on' : ''}`} onClick={onPick} aria-pressed={on}>
       <span className="mark">{on ? '✓' : ''}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span className="ski-name" style={{ fontSize: '2rem' }}>
+        <span className="ski-name" style={{ fontSize: '28px' }}>
           {ski?.name ?? '?'}
         </span>
-        <span className="sub" style={{ display: 'block', color: 'var(--muted)', fontSize: '0.9rem' }}>
+        <span className="sub" style={{ display: 'block', color: 'var(--muted)', fontSize: '15px' }}>
           {[ski?.grind, ski?.base].filter(Boolean).join(' · ') || '–'}
         </span>
       </span>

@@ -74,7 +74,7 @@ function SkiFormInner({ id, initialTech }: { id?: string; initialTech?: string |
               value={name}
               onChange={(e) => setName(e.target.value.replace(/\D/g, '').slice(0, 3))}
               onBlur={() => setTouched(true)}
-              style={{ fontSize: '1.8rem', fontWeight: 800, letterSpacing: '0.1em' }}
+              style={{ fontSize: '28px', fontWeight: 700, letterSpacing: '0.1em' }}
             />
             {touched && nameError && <div className="field-error">{nameError}</div>}
             {!nameError && duplicate && (

@@ -61,7 +61,7 @@ export function BracketTree({
           <div className="tree-col" style={{ minWidth: 90 }}>
             <h4>Vinner</h4>
             <div className="tree-heats">
-              <div className="tree-heat" style={{ borderColor: 'var(--ok)', fontWeight: 900, fontSize: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="tree-heat" style={{ borderColor: 'var(--ok)', fontWeight: 900, fontSize: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 🏆 {skiMap.get(bracket.champion)?.name}
               </div>
             </div>
