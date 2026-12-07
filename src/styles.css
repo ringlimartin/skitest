@@ -738,11 +738,6 @@ dl.info dd {
   white-space: nowrap;
 }
 
-.same-grind {
-  color: var(--ok);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
 
 /* ---------- Resultat ---------- */
 

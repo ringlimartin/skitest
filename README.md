@@ -27,3 +27,4 @@ Se steg-for-steg-veiledning i [docs/PUBLISERING.md](docs/PUBLISERING.md).
 - **Retting:** endres vinneren av et heat, markeres senere heat med andre deltakere som «må registreres på nytt».
 - **Temperaturgrupper:** under −10 (t < −10), −10 til −5 (−10 ≤ t < −5), −5 til −1 (−5 ≤ t < −1), −1 og varmere (t ≥ −1).
 - **Oppsummering:** sterk ved snitt relativ plassering ≤ 1/3, svakere ved ≥ 2/3, bare grupper med minst 2 tester.
+- **Snøtype:** en test kan ha flere snøtyper og teller da med i hver av dem (både i oppsummering og «Beste ski»).

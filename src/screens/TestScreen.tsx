@@ -7,10 +7,10 @@ import { Loading, TopBar } from '../components/Layout';
 import { ConfirmModal, Modal } from '../components/Modal';
 import { chooseSkis, deleteTest, patchTest, reshuffle, saveHeat } from '../db';
 import { sortSkis, useLastBackup, useSkiMap, useSkis, useTest } from '../hooks';
-import { deriveBracket, nextHeat, normalizeGrind, roundName, staleHeats, swapSlots, type Heat } from '../lib/bracket';
+import { deriveBracket, nextHeat, roundName, staleHeats, swapSlots, type Heat } from '../lib/bracket';
 import { formatDateTime } from '../lib/format';
 import { computeRanking } from '../lib/ranking';
-import { MAX_SKIS, MIN_SKIS, TECHNIQUE_LABEL, type Ski, type Test } from '../lib/types';
+import { MAX_SKIS, MIN_SKIS, TECHNIQUE_LABEL, TECHNIQUE_SKI, type Ski, type Test } from '../lib/types';
 import { navigate } from '../router';
 import { ConditionsForm, ConditionsStep } from './TestConditions';
 
@@ -155,11 +155,11 @@ function SelectStep({ test, skis }: { test: Test; skis: Ski[] }) {
     <>
       <h2 style={{ marginTop: 0 }}>Hvilke ski er med?</h2>
       <p className="muted">
-        Valgt <b style={{ color: 'var(--text)' }}>{n}</b> (2–16, normalt 8). Bare aktive {TECHNIQUE_LABEL[test.technique].toLowerCase()}ski vises.
+        Valgt <b style={{ color: 'var(--text)' }}>{n}</b> (2–16, normalt 8). Bare aktive {TECHNIQUE_SKI[test.technique]} vises.
       </p>
       {available.length < MIN_SKIS ? (
         <div className="banner warn">
-          Du trenger minst to aktive {TECHNIQUE_LABEL[test.technique].toLowerCase()}ski.{' '}
+          Du trenger minst to aktive {TECHNIQUE_SKI[test.technique]}.{' '}
           <a href={`#/ski/ny?tek=${test.technique}`}>Legg til ski</a>
         </div>
       ) : (
@@ -251,20 +251,12 @@ function SetupStep({ test, skiMap }: { test: Test; skiMap: Map<string, Ski> }) {
       {sel !== null && <div className="banner info">Trykk på skien du vil bytte med.</div>}
       {msg && <div className="banner warn">{msg}</div>}
       {bracket.rounds[0].map((_, h) => {
-        const a = test.slots[2 * h];
-        const b = test.slots[2 * h + 1];
-        const same =
-          a && b && normalizeGrind(skiMap.get(a)?.grind ?? '') !== '' &&
-          normalizeGrind(skiMap.get(a)?.grind ?? '') === normalizeGrind(skiMap.get(b)?.grind ?? '');
         return (
-          <div key={h}>
-            <div className="setup-heat">
-              <span className="nr">{h + 1}</span>
-              {slotView(2 * h)}
-              <span className="muted">–</span>
-              {slotView(2 * h + 1)}
-            </div>
-            {same && <div className="same-grind" style={{ marginLeft: 36 }}>Likt slip</div>}
+          <div className="setup-heat" key={h}>
+            <span className="nr">{h + 1}</span>
+            {slotView(2 * h)}
+            <span className="muted">–</span>
+            {slotView(2 * h + 1)}
           </div>
         );
       })}

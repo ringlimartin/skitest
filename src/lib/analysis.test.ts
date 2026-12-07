@@ -28,13 +28,11 @@ function makeTest(id: string, date: number, slots: string[], heats: [string, str
 
 const t1 = makeTest('t1', 1, ['A', 'B', 'C', 'D'], [['0-0', 'A', 10], ['0-1', 'C', 5], ['1-0', 'A', 20]], {
   snowTemp: -8,
-  snowType: 'nysno',
-  humidity: 80,
+  snowTypes: ['nysno', 'finkornet'],
 });
 const t2 = makeTest('t2', 2, ['A', 'B', 'C', 'D'], [['0-0', 'B', 4], ['0-1', 'C', 5], ['1-0', 'C', 2]], {
   snowTemp: -2,
-  snowType: 'vat',
-  humidity: 95,
+  snowTypes: ['vat'],
 });
 
 describe('skiHistory', () => {
@@ -50,11 +48,13 @@ describe('skiHistory', () => {
 });
 
 describe('matchesFilter og bestSkis', () => {
-  it('filtrerer på snøtemperatur, snøtype og fuktighet', () => {
+  it('filtrerer på snøtemperatur og snøtype (test med flere snøtyper passer hver av dem)', () => {
     expect(matchesFilter(t1, { technique: 'skoyting', snowTempMin: -10, snowTempMax: -5 })).toBe(true);
     expect(matchesFilter(t2, { technique: 'skoyting', snowTempMin: -10, snowTempMax: -5 })).toBe(false);
     expect(matchesFilter(t1, { technique: 'skoyting', snowType: 'vat' })).toBe(false);
-    expect(matchesFilter(t2, { technique: 'skoyting', humidityMin: 90 })).toBe(true);
+    expect(matchesFilter(t1, { technique: 'skoyting', snowType: 'nysno' })).toBe(true);
+    expect(matchesFilter(t1, { technique: 'skoyting', snowType: 'finkornet' })).toBe(true);
+    expect(matchesFilter(t2, { technique: 'skoyting', snowType: 'vat' })).toBe(true);
     expect(matchesFilter(t1, { technique: 'klassisk' })).toBe(false);
   });
 

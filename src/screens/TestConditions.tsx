@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NumberField } from '../components/NumberField';
 import { patchTest, updateConditions } from '../db';
 import { fromLocalInput, toLocalInput } from '../lib/format';
-import { SNOW_TYPE_LABEL, SNOW_TYPES, type Conditions, type Test } from '../lib/types';
+import { SNOW_TYPE_LABEL, SNOW_TYPES, snowTypesOf, type Conditions, type SnowType, type Test } from '../lib/types';
 
 /** Skjema for forhold. Lagrer fortløpende. */
 export function ConditionsForm({ test }: { test: Test }) {
@@ -33,6 +33,10 @@ export function ConditionsForm({ test }: { test: Test }) {
   );
 
   const set = <K extends keyof Conditions>(k: K, v: Conditions[K]) => setC((prev) => ({ ...prev, [k]: v }));
+  const types = snowTypesOf(c);
+  // Behold rekkefølgen i listen uansett hvilken rekkefølge de trykkes i.
+  const toggleType = (s: SnowType) =>
+    set('snowTypes', SNOW_TYPES.filter((t) => (t === s ? !types.includes(t) : types.includes(t))));
 
   return (
     <div>
@@ -47,16 +51,10 @@ export function ConditionsForm({ test }: { test: Test }) {
           }}
         />
       </label>
-      <div className="grid2">
-        <label className="field" style={{ margin: 0 }}>
-          <span>Sted</span>
-          <input type="text" value={c.location ?? ''} onChange={(e) => set('location', e.target.value)} autoComplete="off" />
-        </label>
-        <label className="field" style={{ margin: 0 }}>
-          <span>Løype</span>
-          <input type="text" value={c.track ?? ''} onChange={(e) => set('track', e.target.value)} autoComplete="off" />
-        </label>
-      </div>
+      <label className="field">
+        <span>Sted</span>
+        <input type="text" value={c.location ?? ''} onChange={(e) => set('location', e.target.value)} autoComplete="off" />
+      </label>
       <div className="field">
         <span className="field-label">Snøtemperatur</span>
         <NumberField value={c.snowTemp} onChange={(v) => set('snowTemp', v)} unit="°C" allowNegative defaultNegative />
@@ -66,27 +64,17 @@ export function ConditionsForm({ test }: { test: Test }) {
         <NumberField value={c.airTemp} onChange={(v) => set('airTemp', v)} unit="°C" allowNegative defaultNegative />
       </div>
       <div className="field">
-        <span className="field-label">Luftfuktighet</span>
-        <NumberField
-          value={c.humidity}
-          onChange={(v) => set('humidity', v === null ? null : Math.min(100, Math.max(0, v)))}
-          unit="%"
-        />
-      </div>
-      <div className="field">
-        <span className="field-label">Snøtype</span>
+        <span className="field-label">Snøtype (velg én eller flere)</span>
         <div className="chips">
-          {SNOW_TYPES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={`chip ${c.snowType === s ? 'on' : ''}`}
-              aria-pressed={c.snowType === s}
-              onClick={() => set('snowType', c.snowType === s ? null : s)}
-            >
-              {SNOW_TYPE_LABEL[s]}
-            </button>
-          ))}
+          {SNOW_TYPES.map((s) => {
+            const on = types.includes(s);
+            return (
+              <button key={s} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleType(s)}>
+                {on ? '✓ ' : ''}
+                {SNOW_TYPE_LABEL[s]}
+              </button>
+            );
+          })}
         </div>
       </div>
       <label className="field">

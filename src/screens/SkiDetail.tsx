@@ -6,7 +6,7 @@ import { useSkis, useTests } from '../hooks';
 import { skiHistory } from '../lib/analysis';
 import { formatDate, formatNumber } from '../lib/format';
 import { summarize } from '../lib/summary';
-import { TECHNIQUE_LABEL } from '../lib/types';
+import { snowTypesOf, TECHNIQUE_LABEL } from '../lib/types';
 import { navigate } from '../router';
 
 export function SkiDetail({ id }: { id: string }) {
@@ -18,7 +18,7 @@ export function SkiDetail({ id }: { id: string }) {
   const summary = useMemo(
     () =>
       summarize(
-        history.map((h) => ({ place: h.place, count: h.count, snowTemp: h.conditions.snowTemp, snowType: h.conditions.snowType })),
+        history.map((h) => ({ place: h.place, count: h.count, snowTemp: h.conditions.snowTemp, snowTypes: snowTypesOf(h.conditions) })),
       ),
     [history],
   );

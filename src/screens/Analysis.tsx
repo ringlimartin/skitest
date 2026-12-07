@@ -24,7 +24,6 @@ export function Analysis() {
   const skis = useSkis();
   const skiMap = useSkiMap(skis);
   const [f, setF] = useState<ConditionFilter>(loadFilter);
-  const [useHumidity, setUseHumidity] = useState(f.humidityMin != null || f.humidityMax != null);
 
   const update = (patch: Partial<ConditionFilter>) => {
     const next = { ...f, ...patch };
@@ -32,8 +31,7 @@ export function Analysis() {
     sessionStorage.setItem(FILTER_KEY, JSON.stringify(next));
   };
 
-  const effective: ConditionFilter = useHumidity ? f : { ...f, humidityMin: null, humidityMax: null };
-  const result = useMemo(() => (tests ? bestSkis(tests, effective) : null), [tests, JSON.stringify(effective)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const result = useMemo(() => (tests ? bestSkis(tests, f) : null), [tests, f]);
 
   return (
     <>
@@ -87,15 +85,6 @@ export function Analysis() {
             ))}
           </div>
         </div>
-        <button className={`chip ${useHumidity ? 'on' : ''}`} onClick={() => setUseHumidity(!useHumidity)}>
-          {useHumidity ? '✓ ' : ''}Filtrer på luftfuktighet
-        </button>
-        {useHumidity && (
-          <div className="grid2" style={{ marginTop: 10 }}>
-            <NumberField value={f.humidityMin} onChange={(v) => update({ humidityMin: v })} placeholder="fra" unit="%" />
-            <NumberField value={f.humidityMax} onChange={(v) => update({ humidityMax: v })} placeholder="til" unit="%" />
-          </div>
-        )}
 
         <h2>Resultat</h2>
         {!result || !skis ? (

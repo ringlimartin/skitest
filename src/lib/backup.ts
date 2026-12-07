@@ -1,7 +1,8 @@
-import { SNOW_TYPES, type Conditions, type HeatResult, type Ski, type Technique, type Test, type TestStage } from './types';
+import { SNOW_TYPES, type Conditions, type SnowType, type HeatResult, type Ski, type Technique, type Test, type TestStage } from './types';
 
 export const BACKUP_FORMAT = 'skipark-backup';
-export const BACKUP_VERSION = 1;
+/** 1: ett felt `snowType`, luftfuktighet og løype. 2: `snowTypes` (flere). Versjon 1 kan fortsatt importeres. */
+export const BACKUP_VERSION = 2;
 
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -91,15 +92,18 @@ function parseSki(v: unknown, i: number): Ski {
 function parseConditions(v: unknown): Conditions {
   if (v === undefined || v === null) return {};
   if (!isObj(v)) throw new ValidationError('Ugyldige forhold');
-  const snowType = v.snowType ?? null;
-  if (snowType !== null && !SNOW_TYPES.includes(snowType as never)) throw new ValidationError('Ukjent snøtype');
+  // Versjon 1 hadde ett `snowType`; versjon 2 har listen `snowTypes`.
+  const raw: unknown[] = Array.isArray(v.snowTypes)
+    ? v.snowTypes
+    : v.snowType !== undefined && v.snowType !== null
+      ? [v.snowType]
+      : [];
+  if (!raw.every((t) => SNOW_TYPES.includes(t as SnowType))) throw new ValidationError('Ukjent snøtype');
   return {
     location: str(v.location, 'sted'),
-    track: str(v.track, 'løype'),
     snowTemp: optNum(v.snowTemp, 'snøtemperatur'),
     airTemp: optNum(v.airTemp, 'lufttemperatur'),
-    humidity: optNum(v.humidity, 'luftfuktighet'),
-    snowType: snowType as Conditions['snowType'],
+    snowTypes: [...new Set(raw as SnowType[])],
     snowComment: str(v.snowComment, 'snøkommentar'),
   };
 }

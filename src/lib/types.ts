@@ -7,6 +7,12 @@ export const TECHNIQUE_LABEL: Record<Technique, string> = {
   skoyting: 'Skøyting',
 };
 
+/** Brukes i setninger: «skøyteski», «klassiskski». */
+export const TECHNIQUE_SKI: Record<Technique, string> = {
+  klassisk: 'klassiskski',
+  skoyting: 'skøyteski',
+};
+
 export type SnowType = 'nysno' | 'finkornet' | 'grovkornet' | 'kunstsno' | 'hard' | 'vat';
 
 export const SNOW_TYPES: SnowType[] = ['nysno', 'finkornet', 'grovkornet', 'kunstsno', 'hard', 'vat'];
@@ -48,12 +54,19 @@ export interface Ski {
 
 export interface Conditions {
   location?: string;
-  track?: string;
   snowTemp?: number | null;
   airTemp?: number | null;
-  humidity?: number | null;
-  snowType?: SnowType | null;
+  /** Én eller flere snøtyper. */
+  snowTypes?: SnowType[];
   snowComment?: string;
+}
+
+/** Snøtypene for en test (tåler også eldre data med ett enkelt `snowType`). */
+export function snowTypesOf(c: Conditions | undefined): SnowType[] {
+  if (!c) return [];
+  if (Array.isArray(c.snowTypes)) return c.snowTypes;
+  const legacy = (c as { snowType?: SnowType | null }).snowType;
+  return legacy ? [legacy] : [];
 }
 
 export interface HeatResult {

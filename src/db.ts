@@ -15,6 +15,26 @@ class SkiparkDB extends Dexie {
       tests: 'id, date, technique, stage',
       meta: 'key',
     });
+    // v2: snøtype → liste med snøtyper; løype og luftfuktighet er fjernet.
+    this.version(2)
+      .stores({
+        skis: 'id, technique, name',
+        tests: 'id, date, technique, stage',
+        meta: 'key',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('tests')
+          .toCollection()
+          .modify((t: { conditions?: Record<string, unknown> }) => {
+            const c = t.conditions ?? {};
+            if (!Array.isArray(c.snowTypes)) c.snowTypes = c.snowType ? [c.snowType] : [];
+            delete c.snowType;
+            delete c.track;
+            delete c.humidity;
+            t.conditions = c;
+          }),
+      );
   }
 }
 

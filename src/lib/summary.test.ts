@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { groupStats, summarize, tempBucket, TOO_LITTLE_DATA, type SummaryInput } from './summary';
 
-const r = (place: number, count: number, snowTemp?: number | null, snowType?: SummaryInput['snowType']): SummaryInput => ({
+const r = (
+  place: number,
+  count: number,
+  snowTemp?: number | null,
+  snowType?: NonNullable<SummaryInput['snowTypes']>[number] | null,
+): SummaryInput => ({
   place,
   count,
   snowTemp,
-  snowType,
+  snowTypes: snowType ? [snowType] : [],
 });
 
 describe('tempBucket', () => {
@@ -72,6 +77,16 @@ describe('summarize', () => {
     // Kombinasjonen, temperaturgruppen og snøtypen er alle sterke, men bare én nevnes.
     expect(s.sentences.length).toBe(1);
     expect(s.sentences[0]).toMatch(/^Sterk på kald nysnø/);
+  });
+
+  it('en test med flere snøtyper teller i hver av dem', () => {
+    const multi = (place: number): SummaryInput => ({ place, count: 8, snowTemp: -7, snowTypes: ['nysno', 'finkornet'] });
+    const stats = groupStats([multi(1), multi(2)]);
+    const keys = stats.map((g) => g.key).sort();
+    expect(keys).toEqual(['s:finkornet', 's:nysno', 't:m10_5', 'ts:m10_5:finkornet', 'ts:m10_5:nysno']);
+    expect(stats.every((g) => g.tests === 2)).toBe(true);
+    // Overlappende grupper nevnes ikke to ganger
+    expect(summarize([multi(1), multi(2)]).sentences.length).toBe(1);
   });
 
   it('ignorerer manglende forhold', () => {

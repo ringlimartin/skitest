@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Loading, Segmented, TopBar } from '../components/Layout';
 import { saveSki } from '../db';
 import { useSkis } from '../hooks';
-import { TECHNIQUE_LABEL, type Technique } from '../lib/types';
+import { TECHNIQUE_LABEL, TECHNIQUE_SKI, type Technique } from '../lib/types';
 import { navigate } from '../router';
 import { getSavedTechnique } from './SkiList';
 
@@ -77,7 +77,7 @@ function SkiFormInner({ id, initialTech }: { id?: string; initialTech?: string |
             {touched && nameError && <div className="field-error">{nameError}</div>}
             {!nameError && duplicate && (
               <div className="field-warn">
-                ⚠ Det finnes allerede en {TECHNIQUE_LABEL[technique].toLowerCase()}ski med navnet {name}
+                ⚠ Det finnes allerede en {TECHNIQUE_SKI[technique]} med navnet {name}
                 {duplicate.archived ? ' (arkivert)' : ''}. Du kan lagre likevel.
               </div>
             )}

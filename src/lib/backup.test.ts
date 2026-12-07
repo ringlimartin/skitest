@@ -18,7 +18,7 @@ const test: Test = {
   id: 't1',
   date: 1000,
   technique: 'skoyting',
-  conditions: { snowTemp: -4.5, snowType: 'nysno' },
+  conditions: { location: 'Sjusjøen', snowTemp: -4.5, airTemp: -6, snowTypes: ['nysno', 'finkornet'], snowComment: '' },
   stage: 'ferdig',
   skiIds: ['s1', 's2'],
   slots: ['s1', 's2'],
@@ -35,7 +35,8 @@ describe('backup', () => {
     const res = parseBackup(JSON.stringify(file));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.backup.version).toBe(1);
+    expect(res.backup.version).toBe(2);
+    expect(res.backup.data.tests[0].conditions).toEqual(test.conditions);
     expect(res.backup.data.skis).toEqual([ski, ski2]);
     expect(res.backup.data.tests[0].comments.s1).toBe('lett å gå på');
     expect(res.backup.data.tests[0].results['0-0'].distanceCm).toBe(12);
@@ -55,6 +56,22 @@ describe('backup', () => {
       { ...test, results: { '0-0': { ...test.results['0-0'], distanceCm: -1 } } },
     ]);
     expect(parseBackup(JSON.stringify(negative))).toMatchObject({ ok: false });
+  });
+
+  it('importerer backup fra versjon 1 (én snøtype, løype og luftfuktighet)', () => {
+    const v1 = createBackup([ski, ski2], [test]) as unknown as { version: number; data: { tests: Record<string, unknown>[] } };
+    v1.version = 1;
+    v1.data.tests[0].conditions = { location: 'A', track: '5 km', snowTemp: -3, humidity: 80, snowType: 'vat' };
+    const res = parseBackup(JSON.stringify(v1));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.backup.data.tests[0].conditions).toEqual({
+      location: 'A',
+      snowTemp: -3,
+      airTemp: null,
+      snowTypes: ['vat'],
+      snowComment: '',
+    });
   });
 
   it('lager filnavn med dato', () => {

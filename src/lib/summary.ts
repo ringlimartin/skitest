@@ -38,7 +38,8 @@ export interface SummaryInput {
   place: number;
   count: number;
   snowTemp?: number | null;
-  snowType?: SnowType | null;
+  /** En test kan ha flere snøtyper; den teller da i hver av dem. */
+  snowTypes?: SnowType[];
 }
 
 export interface GroupStat {
@@ -49,6 +50,8 @@ export interface GroupStat {
   tests: number;
   avgPlace: number;
   avgRelative: number;
+  /** Indeksene til testene i gruppen. */
+  members: number[];
 }
 
 export const MIN_GROUP_TESTS = 2;
@@ -63,22 +66,27 @@ function groupLabel(temp: TempBucket | null, type: SnowType | null): string {
 
 /** Statistikk per gruppe (temperatur, snøtype og kombinasjon). Alle grupper, også små. */
 export function groupStats(results: SummaryInput[]): GroupStat[] {
-  const acc = new Map<string, { temp: TempBucket | null; type: SnowType | null; n: number; place: number; rel: number }>();
-  const add = (key: string, temp: TempBucket | null, type: SnowType | null, r: SummaryInput) => {
-    const a = acc.get(key) ?? { temp, type, n: 0, place: 0, rel: 0 };
+  const acc = new Map<
+    string,
+    { temp: TempBucket | null; type: SnowType | null; n: number; place: number; rel: number; members: number[] }
+  >();
+  const add = (key: string, temp: TempBucket | null, type: SnowType | null, r: SummaryInput, i: number) => {
+    const a = acc.get(key) ?? { temp, type, n: 0, place: 0, rel: 0, members: [] };
     a.n++;
+    a.members.push(i);
     a.place += r.place;
     a.rel += relativePlacement(r.place, r.count);
     acc.set(key, a);
   };
-  for (const r of results) {
+  results.forEach((r, i) => {
     const hasTemp = r.snowTemp !== null && r.snowTemp !== undefined && !Number.isNaN(r.snowTemp);
     const temp = hasTemp ? tempBucket(r.snowTemp as number) : null;
-    const type = r.snowType ?? null;
-    if (temp) add(`t:${temp}`, temp, null, r);
-    if (type) add(`s:${type}`, null, type, r);
-    if (temp && type) add(`ts:${temp}:${type}`, temp, type, r);
-  }
+    if (temp) add(`t:${temp}`, temp, null, r, i);
+    for (const type of new Set(r.snowTypes ?? [])) {
+      add(`s:${type}`, null, type, r, i);
+      if (temp) add(`ts:${temp}:${type}`, temp, type, r, i);
+    }
+  });
   return [...acc.entries()].map(([key, a]) => ({
     key,
     label: groupLabel(a.temp, a.type),
@@ -87,11 +95,23 @@ export function groupStats(results: SummaryInput[]): GroupStat[] {
     tests: a.n,
     avgPlace: a.place / a.n,
     avgRelative: a.rel / a.n,
+    members: a.members,
   }));
 }
 
+function isSubset(a: number[], b: number[]): boolean {
+  const set = new Set(b);
+  return a.every((x) => set.has(x));
+}
+
+/** Samme temperaturgruppe eller snøtype, eller den ene gruppens tester er helt dekket av den andre. */
 function overlaps(a: GroupStat, b: GroupStat): boolean {
-  return (a.temp !== null && a.temp === b.temp) || (a.snowType !== null && a.snowType === b.snowType);
+  return (
+    (a.temp !== null && a.temp === b.temp) ||
+    (a.snowType !== null && a.snowType === b.snowType) ||
+    isSubset(a.members, b.members) ||
+    isSubset(b.members, a.members)
+  );
 }
 
 function specificity(g: GroupStat): number {

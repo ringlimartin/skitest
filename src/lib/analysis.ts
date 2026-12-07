@@ -1,6 +1,6 @@
 import { deriveBracket, type Bracket } from './bracket';
 import { computeRanking, relativePlacement, type RankingEntry } from './ranking';
-import type { Conditions, SnowType, Technique, Test } from './types';
+import { snowTypesOf, type Conditions, type SnowType, type Technique, type Test } from './types';
 
 export interface TestOutcome {
   bracket: Bracket | null;
@@ -53,9 +53,8 @@ export interface ConditionFilter {
   technique: Technique;
   snowTempMin?: number | null;
   snowTempMax?: number | null;
+  /** Testen passer hvis denne snøtypen er blant testens snøtyper. */
   snowType?: SnowType | null;
-  humidityMin?: number | null;
-  humidityMax?: number | null;
 }
 
 const isSet = (v: number | null | undefined): v is number => v !== null && v !== undefined && !Number.isNaN(v);
@@ -69,12 +68,7 @@ export function matchesFilter(test: Test, f: ConditionFilter): boolean {
     if (isSet(f.snowTempMin) && c.snowTemp < f.snowTempMin) return false;
     if (isSet(f.snowTempMax) && c.snowTemp > f.snowTempMax) return false;
   }
-  if (f.snowType && c.snowType !== f.snowType) return false;
-  if (isSet(f.humidityMin) || isSet(f.humidityMax)) {
-    if (!isSet(c.humidity)) return false;
-    if (isSet(f.humidityMin) && c.humidity < f.humidityMin) return false;
-    if (isSet(f.humidityMax) && c.humidity > f.humidityMax) return false;
-  }
+  if (f.snowType && !snowTypesOf(c).includes(f.snowType)) return false;
   return true;
 }
 

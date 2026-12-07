@@ -40,8 +40,9 @@
 | comments | Record<skiId, string> | følelse per ski i denne testen |
 | completedAt | number? | settes når finalen er registrert |
 
-`Conditions`: `location, track, snowTemp, airTemp, humidity, snowType, snowComment` (alle valgfrie).
-`SnowType`: `nysno | finkornet | grovkornet | kunstsno | hard | vat`.
+`Conditions`: `location, snowTemp, airTemp, snowTypes, snowComment` (alle valgfrie).
+`snowTypes`: liste med én eller flere av `nysno | finkornet | grovkornet | kunstsno | hard | vat`.
+(Databaseversjon 2 / backupversjon 2. Eldre data med ett `snowType`, `track` og `humidity` konverteres automatisk.)
 `HeatResult`: `{ a, b, winner, distanceCm, recordedAt }` – `a`/`b` lagres slik de var da heatet ble registrert.
 
 ### `meta` (nøkkel/verdi)
